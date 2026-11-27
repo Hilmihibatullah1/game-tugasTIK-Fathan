@@ -1,0 +1,2274 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tangga Pintar Informatika Kelas 8 - Offline Edition</title>
+    <style>
+        /* =====================================================================
+           1. RESET & VARIABEL DESAIN (100% INLINE CSS - TANPA DEPENDENSI LUAR)
+        ====================================================================== */
+        :root {
+            --bg-grad-1: #dbeafe;
+            --bg-grad-2: #ede9fe;
+            --bg-grad-3: #fce7f3;
+            --primary: #4f46e5;
+            --primary-dark: #3730a3;
+            --primary-light: #e0e7ff;
+            --accent: #f59e0b;
+            --accent-dark: #b45309;
+            --success: #10b981;
+            --success-dark: #065f46;
+            --danger: #e11d48;
+            --danger-dark: #9f1239;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --card-bg: rgba(255, 255, 255, 0.96);
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --radius-sm: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, var(--bg-grad-1) 0%, var(--bg-grad-2) 50%, var(--bg-grad-3) 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+            line-height: 1.5;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .font-display {
+            font-family: 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
+            letter-spacing: -0.02em;
+        }
+
+        /* =====================================================================
+           2. ANIMASI KEYFRAMES (KARAKTER NAIK, TERJATUH, DADU, AWAN, GETAR)
+        ====================================================================== */
+        @keyframes floatCloud {
+            0%, 100% { transform: translateX(-8px); }
+            50% { transform: translateX(14px); }
+        }
+
+        @keyframes charIdle {
+            0%, 100% { transform: translateY(0) scaleY(1); }
+            50% { transform: translateY(-4px) scaleY(1.03); }
+        }
+
+        @keyframes charJumpUp {
+            0% { transform: scale(1) translateY(0); }
+            35% { transform: scale(1.16, 0.9) translateY(-38px) rotate(-6deg); }
+            70% { transform: scale(0.95, 1.08) translateY(-12px) rotate(4deg); }
+            100% { transform: scale(1) translateY(0) rotate(0deg); }
+        }
+
+        /* Animasi karakter terjatuh dari tangga selama ~1.5 detik */
+        @keyframes charFallDown {
+            0% {
+                transform: translateY(0) rotate(0deg) scale(1);
+                opacity: 1;
+            }
+            18% {
+                transform: translateY(-28px) rotate(-25deg) scale(1.12);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(430px) rotate(560deg) scale(0.72);
+                opacity: 0.1;
+            }
+        }
+
+        @keyframes diceRollAnim {
+            0% { transform: rotate(0deg) scale(1); }
+            20% { transform: rotate(-28deg) scale(1.18) translateY(-10px); }
+            40% { transform: rotate(32deg) scale(1.22) translateY(-16px); }
+            60% { transform: rotate(-22deg) scale(1.14) translateY(-8px); }
+            80% { transform: rotate(18deg) scale(1.08) translateY(-4px); }
+            100% { transform: rotate(0deg) scale(1) translateY(0); }
+        }
+
+        @keyframes shakeWrong {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-10px); }
+            40% { transform: translateX(10px); }
+            60% { transform: translateX(-7px); }
+            80% { transform: translateX(7px); }
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulseDanger {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+
+        .character-idle {
+            animation: charIdle 1.4s ease-in-out infinite;
+        }
+
+        .character-jump {
+            animation: charJumpUp 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .character-fall {
+            animation: charFallDown 1.5s cubic-bezier(0.55, 0.055, 0.675, 0.19) forwards !important;
+        }
+
+        .dice-rolling {
+            animation: diceRollAnim 0.75s ease-in-out;
+        }
+
+        .shake-error {
+            animation: shakeWrong 0.45s ease-in-out;
+        }
+
+        .pulse-danger {
+            animation: pulseDanger 0.7s ease-in-out infinite;
+        }
+
+        /* =====================================================================
+           3. TOMBOL ARCADE 3D & INPUT FORM
+        ====================================================================== */
+        .btn-arcade {
+            border: none;
+            border-radius: var(--radius-md);
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+            box-shadow: 0 5px 0 rgba(15, 23, 42, 0.25);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-arcade:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 rgba(15, 23, 42, 0.25);
+            filter: brightness(1.04);
+        }
+
+        .btn-arcade:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 rgba(15, 23, 42, 0.25);
+        }
+
+        .btn-arcade:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: translateY(2px);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: #ffffff;
+            padding: 15px 20px;
+            font-size: 1.05rem;
+            width: 100%;
+        }
+
+        .btn-dice {
+            background: linear-gradient(135deg, #f59e0b, #ea580c, #e11d48);
+            color: #ffffff;
+            font-size: 1.15rem;
+            padding: 16px 24px;
+            width: 100%;
+        }
+
+        .btn-danger {
+            background: #e11d48;
+            color: #ffffff;
+            padding: 10px 14px;
+            font-size: 0.85rem;
+            border-radius: var(--radius-sm);
+        }
+
+        .btn-success {
+            background: #059669;
+            color: #ffffff;
+            padding: 13px 18px;
+            font-size: 0.98rem;
+            flex: 1;
+        }
+
+        .btn-indigo {
+            background: #4f46e5;
+            color: #ffffff;
+            padding: 13px 18px;
+            font-size: 0.98rem;
+            flex: 1;
+        }
+
+        .btn-neutral {
+            background: #e2e8f0;
+            color: #1e293b;
+            padding: 13px 18px;
+            font-size: 0.98rem;
+            flex: 1;
+        }
+
+        /* =====================================================================
+           4. HALAMAN LOGIN AWAL
+        ====================================================================== */
+        #loginScreen {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .login-card {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 450px;
+            border-radius: var(--radius-lg);
+            border: 4px solid #c7d2fe;
+            box-shadow: 0 20px 45px rgba(30, 41, 59, 0.16);
+            padding: 28px 24px;
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .badge-school {
+            display: inline-block;
+            background: var(--primary-light);
+            color: var(--primary);
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 5px 12px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 10px;
+        }
+
+        .mascot-box {
+            width: 88px;
+            height: 88px;
+            margin: 4px auto 12px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-radius: 20px;
+            padding: 8px;
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
+            animation: charIdle 1.5s ease-in-out infinite;
+        }
+
+        .login-title {
+            font-size: 1.75rem;
+            font-weight: 900;
+            color: var(--text-main);
+            line-height: 1.2;
+        }
+
+        .login-title span {
+            color: var(--primary);
+        }
+
+        .login-subtitle {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        .login-form {
+            margin-top: 20px;
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 5px;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: var(--radius-sm);
+            border: 2px solid #cbd5e1;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-main);
+            background: #ffffff;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-input:focus, .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.14);
+        }
+
+        .input-error {
+            border-color: var(--danger) !important;
+        }
+
+        .error-text {
+            color: var(--danger);
+            font-size: 0.78rem;
+            font-weight: 700;
+            margin-top: 5px;
+        }
+
+        .rules-box {
+            background: #fffbeb;
+            border: 1.5px solid #fde68a;
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            font-size: 0.78rem;
+            color: #78350f;
+        }
+
+        .rules-box ul {
+            margin-left: 18px;
+            margin-top: 4px;
+        }
+
+        /* =====================================================================
+           5. LAYAR PERMAINAN UTAMA & HUD
+        ====================================================================== */
+        #gameScreen {
+            max-width: 1140px;
+            margin: 0 auto;
+            padding: 14px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .hud-bar {
+            background: var(--card-bg);
+            border-radius: var(--radius-md);
+            border: 2px solid #e0e7ff;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+            padding: 12px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .player-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avatar-badge {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: var(--primary);
+            color: #ffffff;
+            font-weight: 900;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .player-name-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .player-name {
+            font-weight: 800;
+            font-size: 1rem;
+        }
+
+        .class-pill {
+            background: var(--primary-light);
+            color: var(--primary);
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        .hud-sub {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        .hud-stats {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stat-pill {
+            padding: 6px 12px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 800;
+        }
+
+        .stat-lives {
+            background: #fff1f2;
+            border: 1.5px solid #fecdd3;
+            color: #be123c;
+            font-size: 1.05rem;
+        }
+
+        .stat-score {
+            background: #fffbeb;
+            border: 1.5px solid #fde68a;
+            color: #d97706;
+        }
+
+        .stat-step {
+            background: #ecfdf5;
+            border: 1.5px solid #a7f3d0;
+            color: #059669;
+        }
+
+        .stat-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            display: block;
+            line-height: 1;
+            opacity: 0.85;
+        }
+
+        .stat-value {
+            font-size: 1rem;
+            line-height: 1.1;
+        }
+
+        .btn-sound {
+            background: #f1f5f9;
+            border: 1.5px solid #cbd5e1;
+            border-radius: var(--radius-sm);
+            padding: 9px 11px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        /* =====================================================================
+           6. NOTIFIKASI SEMENTARA (JAWABAN SALAH / WAKTU HABIS)
+        ====================================================================== */
+        .toast-wrong {
+            background: linear-gradient(135deg, #e11d48, #be123c);
+            color: #ffffff;
+            border: 2px solid #fda4af;
+            border-radius: var(--radius-md);
+            padding: 12px 16px;
+            box-shadow: 0 10px 25px rgba(225, 29, 72, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            animation: slideDown 0.3s ease;
+        }
+
+        .toast-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .toast-icon {
+            background: rgba(255, 255, 255, 0.2);
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .toast-title {
+            font-weight: 900;
+            font-size: 1rem;
+        }
+
+        .toast-desc {
+            font-size: 0.82rem;
+            color: #ffe4e6;
+        }
+
+        .toast-badge {
+            background: rgba(136, 19, 55, 0.75);
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        /* =====================================================================
+           7. GRID UTAMA: ARENA TANGGA & PANEL DADU
+        ====================================================================== */
+        .game-grid {
+            display: grid;
+            grid-template-columns: 1.85fr 1fr;
+            gap: 16px;
+            flex: 1;
+        }
+
+        @media (max-width: 900px) {
+            .game-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Arena Tangga */
+        .arena-card {
+            background: linear-gradient(180deg, #7dd3fc 0%, #e0f2fe 58%, #bbf7d0 100%);
+            border-radius: var(--radius-lg);
+            border: 4px solid #ffffff;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.1);
+            padding: 16px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 450px;
+        }
+
+        .sun-decor {
+            position: absolute;
+            top: 16px;
+            left: 20px;
+            width: 52px;
+            height: 52px;
+            background: #fcd34d;
+            border-radius: 50%;
+            box-shadow: 0 0 32px #fde047;
+            pointer-events: none;
+        }
+
+        .cloud-decor {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 999px;
+            pointer-events: none;
+            animation: floatCloud 7s ease-in-out infinite;
+        }
+
+        .arena-top-labels {
+            position: relative;
+            z-index: 5;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .arena-pill {
+            background: rgba(255, 255, 255, 0.88);
+            color: #0369a1;
+            font-size: 0.75rem;
+            font-weight: 800;
+            padding: 5px 12px;
+            border-radius: 999px;
+        }
+
+        .finish-pill {
+            background: #fbbf24;
+            color: #451a03;
+            font-size: 0.75rem;
+            font-weight: 900;
+            padding: 5px 12px;
+            border-radius: 999px;
+            box-shadow: 0 3px 8px rgba(245, 158, 11, 0.35);
+        }
+
+        #stairsArena {
+            position: relative;
+            width: 100%;
+            height: 375px;
+            margin-top: 8px;
+        }
+
+        .stair-item {
+            position: absolute;
+            height: 27px;
+            min-width: 58px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 9px;
+            font-size: 0.78rem;
+            font-weight: 900;
+            transition: all 0.35s ease;
+            box-shadow: 0 4px 0 #1e3a8a, 0 6px 12px rgba(30, 58, 138, 0.22);
+        }
+
+        .stair-future {
+            background: #4f46e5;
+            color: #ffffff;
+        }
+
+        .stair-active {
+            background: #fbbf24;
+            color: #451a03;
+            border: 2px solid #fef3c7;
+            box-shadow: 0 4px 0 #b45309, 0 0 18px rgba(245, 158, 11, 0.85);
+        }
+
+        .stair-correct {
+            background: #10b981;
+            color: #ffffff;
+            box-shadow: 0 4px 0 #065f46;
+        }
+
+        .stair-wrong {
+            background: #f43f5e;
+            color: #ffffff;
+            box-shadow: 0 4px 0 #9f1239;
+        }
+
+        #playerCharacter {
+            position: absolute;
+            width: 58px;
+            height: 76px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            pointer-events: none;
+            z-index: 20;
+            transition: left 0.65s cubic-bezier(0.34, 1.56, 0.64, 1), bottom 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .char-tag {
+            background: rgba(15, 23, 42, 0.88);
+            color: #ffffff;
+            font-size: 0.65rem;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 999px;
+            margin-bottom: 2px;
+            white-space: nowrap;
+        }
+
+        #characterSpriteWrapper {
+            width: 52px;
+            height: 58px;
+        }
+
+        .ground-bar {
+            height: 22px;
+            background: #10b981;
+            border-top: 3px solid #059669;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 14px;
+            font-size: 0.65rem;
+            font-weight: 900;
+            color: #ffffff;
+            letter-spacing: 0.04em;
+            position: relative;
+            z-index: 5;
+        }
+
+        /* Panel Kontrol Dadu */
+        .control-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            border: 2px solid #e0e7ff;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .turn-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .turn-pill {
+            background: var(--primary-light);
+            color: var(--primary);
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 999px;
+            text-transform: uppercase;
+        }
+
+        .turn-step-text {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .panel-title {
+            font-size: 1.35rem;
+            font-weight: 900;
+            color: var(--text-main);
+        }
+
+        .panel-desc {
+            font-size: 0.88rem;
+            color: #475569;
+            margin-top: 4px;
+        }
+
+        .dice-stage {
+            background: linear-gradient(135deg, #eef2ff, #f5f3ff);
+            border: 2px dashed #c7d2fe;
+            border-radius: var(--radius-md);
+            padding: 22px 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        #diceBox {
+            width: 88px;
+            height: 88px;
+            background: #ffffff;
+            border-radius: 20px;
+            border: 4px solid #6366f1;
+            box-shadow: 0 10px 20px rgba(79, 70, 229, 0.18);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.1rem;
+            font-weight: 900;
+            color: #4f46e5;
+        }
+
+        #diceResultText {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #4338ca;
+            margin-top: 12px;
+        }
+
+        .topics-legend {
+            border-top: 1.5px solid #f1f5f9;
+            padding-top: 12px;
+        }
+
+        .topics-legend-title {
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: #94a3b8;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .topics-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .topic-tag {
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 7px;
+        }
+
+        .tag-bk { background: #e0f2fe; color: #0369a1; }
+        .tag-jk { background: #f3e8ff; color: #7e22ce; }
+        .tag-ap { background: #d1fae5; color: #047857; }
+
+        /* =====================================================================
+           8. MODAL OVERLAY (SOAL KUIS, GAME OVER, VICTORY)
+        ====================================================================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .quiz-card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 640px;
+            border-radius: var(--radius-lg);
+            border: 4px solid #c7d2fe;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.35);
+            overflow: hidden;
+        }
+
+        .quiz-header {
+            background: var(--primary);
+            color: #ffffff;
+            padding: 16px 20px;
+        }
+
+        .quiz-meta-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .quiz-badges {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .step-badge {
+            background: #fbbf24;
+            color: #451a03;
+            font-size: 0.78rem;
+            font-weight: 900;
+            padding: 4px 12px;
+            border-radius: 999px;
+        }
+
+        .cat-badge {
+            background: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 999px;
+        }
+
+        .timer-pill {
+            background: #ffffff;
+            color: var(--primary);
+            font-weight: 900;
+            font-size: 1rem;
+            padding: 5px 14px;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+            transition: background-color 0.25s, color 0.25s;
+        }
+
+        .timer-danger {
+            background: #e11d48 !important;
+            color: #ffffff !important;
+        }
+
+        .timer-track {
+            width: 100%;
+            height: 10px;
+            background: rgba(30, 27, 75, 0.45);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .timer-fill {
+            height: 100%;
+            width: 100%;
+            background: #34d399;
+            transition: width 1s linear, background-color 0.3s ease;
+        }
+
+        .quiz-body {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .q-label {
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 4px;
+        }
+
+        .q-text {
+            font-size: 1.12rem;
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1.45;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-btn {
+            width: 100%;
+            text-align: left;
+            padding: 13px 15px;
+            border-radius: var(--radius-md);
+            border: 2px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.15s ease;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background: #eef2ff;
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        .opt-letter {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            background: var(--primary-light);
+            color: var(--primary);
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .opt-correct {
+            border-color: #10b981 !important;
+            background: #ecfdf5 !important;
+            color: #065f46 !important;
+        }
+
+        .opt-correct .opt-letter {
+            background: #10b981;
+            color: #ffffff;
+        }
+
+        .opt-wrong {
+            border-color: #e11d48 !important;
+            background: #fff1f2 !important;
+            color: #9f1239 !important;
+        }
+
+        .opt-wrong .opt-letter {
+            background: #e11d48;
+            color: #ffffff;
+        }
+
+        .feedback-banner {
+            padding: 13px 16px;
+            border-radius: var(--radius-md);
+            text-align: center;
+            font-weight: 800;
+            font-size: 0.92rem;
+        }
+
+        .fb-success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1.5px solid #6ee7b7;
+        }
+
+        .fb-error {
+            background: #ffe4e6;
+            color: #9f1239;
+            border: 1.5px solid #fda4af;
+        }
+
+        /* Modal End Screen (Game Over & Victory) */
+        .end-card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 440px;
+            border-radius: var(--radius-lg);
+            padding: 28px 24px;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.35);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .end-card-gameover {
+            border: 4px solid #fda4af;
+        }
+
+        .end-card-victory {
+            border: 4px solid #fcd34d;
+        }
+
+        .end-icon-circle {
+            width: 78px;
+            height: 78px;
+            border-radius: 50%;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.8rem;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: var(--radius-md);
+            padding: 12px 8px;
+        }
+
+        .summary-item-label {
+            font-size: 0.68rem;
+            font-weight: 800;
+            color: #64748b;
+            text-transform: uppercase;
+            display: block;
+        }
+
+        .summary-item-val {
+            font-size: 1.25rem;
+            font-weight: 900;
+        }
+
+        .end-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 4px;
+        }
+
+        @media (max-width: 480px) {
+            .end-actions {
+                flex-direction: column;
+            }
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- =====================================================================
+         1. HALAMAN LOGIN (FORM INPUT NAMA PEMAIN & KELAS)
+    ====================================================================== -->
+    <section id="loginScreen">
+        <div class="login-card">
+            <span class="badge-school">Informatika Kelas 8 • Offline Interactive Quiz</span>
+
+            <!-- Maskot Robot Pelajar SVG -->
+            <div class="mascot-box">
+                <svg viewBox="0 0 100 100" width="100%" height="100%">
+                    <line x1="50" y1="8" x2="50" y2="22" stroke="#FBBF24" stroke-width="4" stroke-linecap="round"/>
+                    <circle cx="50" cy="7" r="5" fill="#F59E0B"/>
+                    <rect x="22" y="22" width="56" height="44" rx="14" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5"/>
+                    <rect x="29" y="30" width="42" height="24" rx="8" fill="#1E293B"/>
+                    <circle cx="40" cy="41" r="4.5" fill="#38BDF8"/>
+                    <circle cx="60" cy="41" r="4.5" fill="#38BDF8"/>
+                    <circle cx="41.5" cy="39.5" r="1.5" fill="#FFFFFF"/>
+                    <circle cx="61.5" cy="39.5" r="1.5" fill="#FFFFFF"/>
+                    <path d="M 44 48 Q 50 53 56 48" stroke="#34D399" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    <path d="M 30 68 L 70 68 L 76 92 L 24 92 Z" fill="#3B82F6" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/>
+                    <polygon points="50,68 43,78 57,78" fill="#FFFFFF"/>
+                </svg>
+            </div>
+
+            <h1 class="login-title font-display">Tangga Pintar <span>Informatika</span></h1>
+            <p class="login-subtitle">
+                Lempar dadu, jawab soal dalam 20 detik, dan taklukkan 10 anak tangga!
+            </p>
+
+            <form id="loginForm" class="login-form">
+                <div>
+                    <label for="playerNameInput" class="form-label">
+                        Nama Lengkap Pemain <span style="color:#e11d48;">*</span>
+                    </label>
+                    <input
+                        type="text"
+                        id="playerNameInput"
+                        class="form-input"
+                        placeholder="Masukkan nama kamu..."
+                        maxlength="28"
+                        autocomplete="off"
+                    >
+                    <p id="loginErrorMsg" class="error-text hidden">
+                        ⚠️ Nama pemain wajib diisi sebelum memulai permainan!
+                    </p>
+                </div>
+
+                <div>
+                    <label for="playerClassInput" class="form-label">
+                        Pilih Kelas
+                    </label>
+                    <select id="playerClassInput" class="form-select">
+                        <option value="VIII - A">Kelas VIII - A</option>
+                        <option value="VIII - B">Kelas VIII - B</option>
+                        <option value="VIII - C">Kelas VIII - C</option>
+                        <option value="VIII - D">Kelas VIII - D</option>
+                        <option value="VIII - E">Kelas VIII - E</option>
+                        <option value="VIII - F">Kelas VIII - F</option>
+                    </select>
+                </div>
+
+                <div class="rules-box">
+                    <strong>📌 Aturan Main:</strong>
+                    <ul>
+                        <li>Tekan <strong>Lempar Dadu</strong> untuk memunculkan soal pada setiap tangga.</li>
+                        <li>Waktu menjawab <strong>20 detik</strong> per soal (+100 poin jika benar).</li>
+                        <li>Dibekali <strong>3 Nyawa (❤️)</strong>. Salah / waktu habis langsung lanjut ke tangga berikutnya!</li>
+                    </ul>
+                </div>
+
+                <button type="submit" class="btn-arcade btn-primary font-display">
+                    🚀 MULAI PETUALANGAN
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         2. HALAMAN PERMAINAN UTAMA (GAME ARENA)
+    ====================================================================== -->
+    <section id="gameScreen" class="hidden">
+
+        <!-- TOP HUD BAR -->
+        <header class="hud-bar">
+            <div class="player-info">
+                <div class="avatar-badge font-display" id="hudAvatarInitial">P</div>
+                <div>
+                    <div class="player-name-row">
+                        <span id="hudPlayerName" class="player-name">Pemain</span>
+                        <span id="hudPlayerClass" class="class-pill">VIII - A</span>
+                    </div>
+                    <p class="hud-sub">Kuis Interaktif Informatika Kelas 8</p>
+                </div>
+            </div>
+
+            <div class="hud-stats">
+                <!-- Nyawa (Maksimal 3) -->
+                <div class="stat-pill stat-lives" title="Sisa Nyawa (Maksimal 3)">
+                    <span style="font-size:0.72rem; text-transform:uppercase;">Nyawa:</span>
+                    <span id="hudLives">❤️❤️❤️</span>
+                </div>
+
+                <!-- Skor -->
+                <div class="stat-pill stat-score">
+                    <span>⭐</span>
+                    <div>
+                        <span class="stat-label">Skor</span>
+                        <span id="hudScore" class="stat-value font-display">0</span>
+                    </div>
+                </div>
+
+                <!-- Tangga -->
+                <div class="stat-pill stat-step">
+                    <span>🪜</span>
+                    <div>
+                        <span class="stat-label">Tangga</span>
+                        <span id="hudStep" class="stat-value font-display">1 / 10</span>
+                    </div>
+                </div>
+
+                <!-- Tombol Audio -->
+                <button type="button" id="soundToggleBtn" class="btn-sound" title="Suara Efek">🔊</button>
+
+                <!-- Tombol Logout / Reset (Wajib) -->
+                <button type="button" id="logoutBtn" class="btn-arcade btn-danger">
+                    🚪 Logout / Reset
+                </button>
+            </div>
+        </header>
+
+        <!-- NOTIFIKASI SEMENTARA SAAT SALAH / WAKTU HABIS (OTOMATIS HILANG SAAT LANJUT TANGGA BERIKUTNYA) -->
+        <div id="tempWrongToast" class="toast-wrong hidden">
+            <div class="toast-left">
+                <div class="toast-icon">❌</div>
+                <div>
+                    <div id="toastTitle" class="toast-title">Jawaban Salah!</div>
+                    <div id="toastDesc" class="toast-desc">
+                        Nyawa berkurang 1. Tangga sebelumnya tidak diulang, langsung lanjut ke tangga berikutnya!
+                    </div>
+                </div>
+            </div>
+            <span class="toast-badge">Lanjut Tangga ➡️</span>
+        </div>
+
+        <!-- AREA UTAMA: VISUAL 10 ANAK TANGGA & PANEL LEMPAR DADU -->
+        <main class="game-grid">
+
+            <!-- ARENA VISUAL 10 ANAK TANGGA + KARAKTER KARTUN -->
+            <div class="arena-card">
+                <div class="sun-decor"></div>
+                <div class="cloud-decor" style="top:22px; left:110px; width:90px; height:28px;"></div>
+                <div class="cloud-decor" style="top:54px; right:60px; width:105px; height:32px; animation-delay:-3s;"></div>
+
+                <div class="arena-top-labels">
+                    <span class="arena-pill">🏔️ Arena Pendakian 10 Tangga</span>
+                    <span class="finish-pill">🏆 PUNCAK FINIS (TANGGA 10)</span>
+                </div>
+
+                <div id="stairsArena">
+                    <!-- 10 Anak Tangga Dirender Otomatis via JS -->
+
+                    <!-- KARAKTER KARTUN PELAJAR (SVG) -->
+                    <div id="playerCharacter" style="left: 4%; bottom: 12%;">
+                        <span id="charFloatingTag" class="char-tag">Kamu</span>
+                        <div id="characterSpriteWrapper" class="character-idle">
+                            <svg viewBox="0 0 100 115" width="100%" height="100%" style="overflow:visible;">
+                                <!-- Tas Ransel -->
+                                <rect x="16" y="56" width="16" height="28" rx="6" fill="#F97316" stroke="#1E293B" stroke-width="3.5"/>
+                                <!-- Kaki & Sepatu -->
+                                <rect x="33" y="88" width="12" height="18" rx="5" fill="#1E293B"/>
+                                <rect x="55" y="88" width="12" height="18" rx="5" fill="#1E293B"/>
+                                <rect x="30" y="100" width="16" height="8" rx="4" fill="#EF4444" stroke="#1E293B" stroke-width="2.5"/>
+                                <rect x="54" y="100" width="16" height="8" rx="4" fill="#EF4444" stroke="#1E293B" stroke-width="2.5"/>
+                                <!-- Seragam Biru -->
+                                <rect x="27" y="54" width="46" height="36" rx="12" fill="#2563EB" stroke="#1E293B" stroke-width="3.5"/>
+                                <polygon points="50,54 41,66 59,66" fill="#FFFFFF"/>
+                                <polygon points="50,65 46,80 50,85 54,80" fill="#EF4444"/>
+                                <!-- Tangan -->
+                                <rect x="14" y="58" width="12" height="22" rx="6" fill="#FDE68A" stroke="#1E293B" stroke-width="3" transform="rotate(18 20 65)"/>
+                                <rect x="74" y="52" width="12" height="22" rx="6" fill="#FDE68A" stroke="#1E293B" stroke-width="3" transform="rotate(-28 80 60)"/>
+                                <!-- Kepala -->
+                                <circle cx="50" cy="32" r="24" fill="#FDE68A" stroke="#1E293B" stroke-width="3.5"/>
+                                <!-- Rambut & Topi -->
+                                <path d="M 26 28 C 26 10, 74 10, 74 28 C 66 20, 34 20, 26 28 Z" fill="#1E293B"/>
+                                <rect x="46" y="8" width="28" height="6" rx="3" fill="#3B82F6" stroke="#1E293B" stroke-width="2.5"/>
+                                <!-- Mata -->
+                                <circle cx="41" cy="32" r="3.5" fill="#1E293B"/>
+                                <circle cx="59" cy="32" r="3.5" fill="#1E293B"/>
+                                <circle cx="42" cy="31" r="1.2" fill="#FFFFFF"/>
+                                <circle cx="60" cy="31" r="1.2" fill="#FFFFFF"/>
+                                <!-- Pipi -->
+                                <ellipse cx="34" cy="38" rx="4" ry="2.5" fill="#FDA4AF" opacity="0.8"/>
+                                <ellipse cx="66" cy="38" rx="4" ry="2.5" fill="#FDA4AF" opacity="0.8"/>
+                                <!-- Mulut Ekspresif -->
+                                <path id="charMouth" d="M 43 41 Q 50 47 57 41" stroke="#1E293B" stroke-width="3" fill="none" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ground-bar">
+                    <span>START</span>
+                    <span>BERPIKIR KOMPUTASIONAL • JARINGAN KOMPUTER • ALGORITMA</span>
+                    <span>FINIS</span>
+                </div>
+            </div>
+
+            <!-- PANEL KONTROL LEMPAR DADU -->
+            <div class="control-card">
+                <div>
+                    <div class="turn-header">
+                        <span class="turn-pill">Giliran Sekarang</span>
+                        <span id="panelStepBadge" class="turn-step-text">Tangga ke-1 dari 10</span>
+                    </div>
+                    <h2 id="panelStatusTitle" class="panel-title font-display">Siap di Tangga 1?</h2>
+                    <p id="panelStatusDesc" class="panel-desc">
+                        Tekan tombol <strong>Lempar Dadu</strong> untuk memunculkan soal pada <strong>Tangga 1</strong>!
+                    </p>
+                </div>
+
+                <div class="dice-stage">
+                    <div id="diceBox" class="font-display">🎲</div>
+                    <p id="diceResultText">Klik tombol di bawah untuk mengocok dadu</p>
+                </div>
+
+                <div>
+                    <button type="button" id="rollDiceBtn" class="btn-arcade btn-dice font-display">
+                        <span>🎲</span>
+                        <span>LEMPAR DADU</span>
+                    </button>
+
+                    <div class="topics-legend" style="margin-top:14px;">
+                        <p class="topics-legend-title">3 Materi Wajib Informatika Kelas 8:</p>
+                        <div class="topics-tags">
+                            <span class="topic-tag tag-bk">🧠 Berpikir Komputasional</span>
+                            <span class="topic-tag tag-jk">🌐 Jaringan Komputer</span>
+                            <span class="topic-tag tag-ap">💻 Algoritma Pemrograman</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </section>
+
+    <!-- =====================================================================
+         3. MODAL SOAL KUIS (TIMER 20 DETIK)
+    ====================================================================== -->
+    <div id="quizModal" class="modal-backdrop hidden">
+        <div id="quizCard" class="quiz-card">
+            <div class="quiz-header">
+                <div class="quiz-meta-row">
+                    <div class="quiz-badges">
+                        <span id="modalStepBadge" class="step-badge font-display">TANGGA 1 / 10</span>
+                        <span id="modalCategoryBadge" class="cat-badge">🧠 Berpikir Komputasional</span>
+                    </div>
+
+                    <!-- Timer 20 Detik -->
+                    <div id="timerBadge" class="timer-pill font-display">
+                        <span>⏱️</span>
+                        <span id="timerSecondsText">20</span>
+                        <span style="font-size:0.75rem; font-weight:700;">detik</span>
+                    </div>
+                </div>
+
+                <!-- Progress Bar Waktu -->
+                <div class="timer-track">
+                    <div id="timerProgressBar" class="timer-fill"></div>
+                </div>
+            </div>
+
+            <div class="quiz-body">
+                <div>
+                    <p class="q-label">Pertanyaan Kuis:</p>
+                    <h3 id="questionText" class="q-text">Memuat pertanyaan...</h3>
+                </div>
+
+                <div id="optionsContainer" class="options-list"></div>
+
+                <div id="modalFeedbackBox" class="feedback-banner hidden"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         4. MODAL GAME OVER (MUNCUL SETELAH ANIMASI TERJATUH 1,5 DETIK)
+    ====================================================================== -->
+    <div id="gameOverModal" class="modal-backdrop hidden">
+        <div class="end-card end-card-gameover">
+            <div class="end-icon-circle" style="background:#ffe4e6;">💔</div>
+            <div>
+                <span class="badge-school" style="background:#ffe4e6; color:#be123c;">3 Nyawa Telah Habis</span>
+                <h2 class="font-display" style="font-size:1.85rem; font-weight:900; color:#1e293b;">GAME OVER!</h2>
+                <p style="font-size:0.88rem; color:#475569; margin-top:4px;">
+                    Karaktermu terpeleset jatuh dari tangga! Tetap semangat belajar Informatika, <strong id="goPlayerName">Siswa</strong>!
+                </p>
+            </div>
+
+            <div class="summary-grid">
+                <div>
+                    <span class="summary-item-label">Skor Akhir</span>
+                    <span id="goFinalScore" class="summary-item-val font-display" style="color:#d97706;">0</span>
+                </div>
+                <div>
+                    <span class="summary-item-label">Benar</span>
+                    <span id="goCorrectCount" class="summary-item-val font-display" style="color:#059669;">0</span>
+                </div>
+                <div>
+                    <span class="summary-item-label">Salah</span>
+                    <span id="goWrongCount" class="summary-item-val font-display" style="color:#e11d48;">3</span>
+                </div>
+            </div>
+
+            <div class="end-actions">
+                <button type="button" id="retrySamePlayerBtn" class="btn-arcade btn-indigo font-display">
+                    🔄 Main Lagi
+                </button>
+                <button type="button" id="goLogoutBtn" class="btn-arcade btn-neutral font-display">
+                    🚪 Logout
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         5. MODAL VICTORY (MENANG MENCAPAI TANGGA 10 DENGAN NYAWA > 0)
+    ====================================================================== -->
+    <div id="victoryModal" class="modal-backdrop hidden">
+        <div class="end-card end-card-victory">
+            <div class="end-icon-circle" style="background:#fef3c7;">🏆</div>
+            <div>
+                <span class="badge-school" style="background:#d1fae5; color:#047857;">Puncak Tangga 10 Tercapai!</span>
+                <h2 class="font-display" style="font-size:1.85rem; font-weight:900; color:#1e293b;">SELAMAT, JUARA!</h2>
+                <p style="font-size:0.88rem; color:#475569; margin-top:4px;">
+                    Luar biasa, <strong id="vicPlayerName" style="color:#4f46e5;">Siswa</strong> (<span id="vicPlayerClass">VIII</span>)! Kamu berhasil menaklukkan seluruh tangga Informatika Kelas 8!
+                </p>
+            </div>
+
+            <div class="summary-grid" style="background:#fffbeb; border-color:#fde68a;">
+                <div>
+                    <span class="summary-item-label">Skor Akhir</span>
+                    <span id="vicFinalScore" class="summary-item-val font-display" style="color:#d97706;">1000</span>
+                </div>
+                <div>
+                    <span class="summary-item-label">Benar / Salah</span>
+                    <span id="vicStatsCount" class="summary-item-val font-display" style="color:#059669;">10 / 0</span>
+                </div>
+                <div>
+                    <span class="summary-item-label">Sisa Nyawa</span>
+                    <span id="vicRemainingLives" class="summary-item-val" style="font-size:1rem;">❤️❤️❤️</span>
+                </div>
+            </div>
+
+            <div class="end-actions">
+                <button type="button" id="vicPlayAgainBtn" class="btn-arcade btn-success font-display">
+                    🔁 Main Lagi
+                </button>
+                <button type="button" id="vicLogoutBtn" class="btn-arcade btn-neutral font-display">
+                    🚪 Logout
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         JAVASCRIPT: BANK SOAL (15 SOAL KELAS 8), LOGIKA GAME, TIMER & AUDIO
+    ====================================================================== -->
+    <script>
+        /**
+         * BANK SOAL INFORMATIKA KELAS 8 (15 SOAL BERKUALITAS)
+         * Terbagi merata pada 3 topik wajib:
+         * 1. Berpikir Komputasional (5 soal)
+         * 2. Jaringan Komputer (5 soal)
+         * 3. Algoritma Pemrograman (5 soal)
+         */
+        const QUESTION_BANK = [
+            // --- 1. BERPIKIR KOMPUTASIONAL (5 SOAL) ---
+            {
+                category: "🧠 Berpikir Komputasional",
+                question: "Proses memecah masalah besar dan kompleks menjadi bagian-bagian kecil yang lebih mudah diselesaikan dalam Berpikir Komputasional disebut...",
+                options: [
+                    "Abstraksi (Abstraction)",
+                    "Dekomposisi (Decomposition)",
+                    "Pengenalan Pola (Pattern Recognition)",
+                    "Algoritma (Algorithms)"
+                ],
+                answer: 1
+            },
+            {
+                category: "🧠 Berpikir Komputasional",
+                question: "Struktur data yang menerapkan prinsip LIFO (Last In, First Out) — data yang terakhir masuk akan pertama kali keluar seperti tumpukan piring — adalah...",
+                options: [
+                    "Queue (Antrean)",
+                    "Array (Larik)",
+                    "Stack (Tumpukan)",
+                    "Graph (Graf)"
+                ],
+                answer: 2
+            },
+            {
+                category: "🧠 Berpikir Komputasional",
+                question: "Menyaring informasi penting dan mengabaikan detail yang tidak relevan saat memodelkan sebuah masalah disebut teknik...",
+                options: [
+                    "Abstraksi",
+                    "Dekomposisi",
+                    "Iterasi",
+                    "Enkripsi"
+                ],
+                answer: 0
+            },
+            {
+                category: "🧠 Berpikir Komputasional",
+                question: "Bilangan biner 1101 (basis 2) jika dikonversi menjadi bilangan desimal (basis 10) bernilai...",
+                options: [
+                    "11",
+                    "12",
+                    "13",
+                    "15"
+                ],
+                answer: 2
+            },
+            {
+                category: "🧠 Berpikir Komputasional",
+                question: "Struktur data antrean yang menggunakan prinsip FIFO (First In, First Out) di mana elemen pertama masuk akan keluar lebih dulu disebut...",
+                options: [
+                    "Stack",
+                    "Queue",
+                    "Tree",
+                    "Boolean"
+                ],
+                answer: 1
+            },
+
+            // --- 2. JARINGAN KOMPUTER (5 SOAL) ---
+            {
+                category: "🌐 Jaringan Komputer",
+                question: "Perangkat keras jaringan yang berfungsi menghubungkan dua atau lebih jaringan berbeda serta menentukan jalur terbaik pengiriman paket data ke internet adalah...",
+                options: [
+                    "Router",
+                    "Repeater",
+                    "Scanner",
+                    "Modem Dial-Up"
+                ],
+                answer: 0
+            },
+            {
+                category: "🌐 Jaringan Komputer",
+                question: "Protokol keamanan pada situs web yang mengenkripsi pertukaran data antara browser dan server sehingga aman dari penyadapan adalah...",
+                options: [
+                    "HTTP",
+                    "FTP",
+                    "HTTPS",
+                    "SMTP"
+                ],
+                answer: 2
+            },
+            {
+                category: "🌐 Jaringan Komputer",
+                question: "Topologi jaringan di mana setiap komputer terhubung langsung ke satu perangkat pusat (Switch/Hub) menyerupai bentuk bintang disebut topologi...",
+                options: [
+                    "Topologi Bus",
+                    "Topologi Ring",
+                    "Topologi Star",
+                    "Topologi Tree"
+                ],
+                answer: 2
+            },
+            {
+                category: "🌐 Jaringan Komputer",
+                question: "Deretan angka unik yang menjadi alamat identitas setiap perangkat agar dapat saling berkomunikasi dalam jaringan internet disebut...",
+                options: [
+                    "URL Address",
+                    "IP Address",
+                    "DNS Server",
+                    "HTML Tag"
+                ],
+                answer: 1
+            },
+            {
+                category: "🌐 Jaringan Komputer",
+                question: "Jaringan komputer yang mencakup area lokal terbatas seperti satu ruang laboratorium komputer, rumah, atau gedung sekolah disebut...",
+                options: [
+                    "WAN (Wide Area Network)",
+                    "MAN (Metropolitan Area Network)",
+                    "LAN (Local Area Network)",
+                    "PAN (Personal Area Network)"
+                ],
+                answer: 2
+            },
+
+            // --- 3. ALGORITMA PEMROGRAMAN (5 SOAL) ---
+            {
+                category: "💻 Algoritma Pemrograman",
+                question: "Pada diagram alir (Flowchart), simbol bangun datar berbentuk Belah Ketupat (Diamond) digunakan untuk menyatakan...",
+                options: [
+                    "Proses perhitungan aritmatika",
+                    "Mulai atau Selesai (Terminator)",
+                    "Input dan Output data",
+                    "Percabangan / Keputusan (Decision Ya/Tidak)"
+                ],
+                answer: 3
+            },
+            {
+                category: "💻 Algoritma Pemrograman",
+                question: "Dalam pemrograman visual (Scratch/Blockly), blok perintah 'Repeat 10' atau 'Forever' merupakan penerapan struktur kontrol...",
+                options: [
+                    "Percabangan (Selection)",
+                    "Perulangan (Looping / Iteration)",
+                    "Sekuensial (Sequence)",
+                    "Variabel Array"
+                ],
+                answer: 1
+            },
+            {
+                category: "💻 Algoritma Pemrograman",
+                question: "Tempat penyimpanan sementara di memori komputer yang memiliki nama tertentu dan nilainya dapat berubah-ubah selama program berjalan disebut...",
+                options: [
+                    "Variabel",
+                    "Konstanta",
+                    "Compiler",
+                    "Flowchart"
+                ],
+                answer: 0
+            },
+            {
+                category: "💻 Algoritma Pemrograman",
+                question: "Urutan langkah-langkah logis dan sistematis yang disusun secara terstruktur untuk menyelesaikan suatu masalah disebut...",
+                options: [
+                    "Hardware",
+                    "Algoritma",
+                    "Bandwidth",
+                    "Protokol"
+                ],
+                answer: 1
+            },
+            {
+                category: "💻 Algoritma Pemrograman",
+                question: "Tipe data dalam pemrograman yang hanya memiliki dua kemungkinan nilai kebenaran, yaitu True (Benar) atau False (Salah), adalah...",
+                options: [
+                    "Integer",
+                    "String",
+                    "Boolean",
+                    "Float"
+                ],
+                answer: 2
+            }
+        ];
+
+        // =====================================================================
+        // EFEK SUARA SINTETIS (WEB AUDIO API - 100% OFFLINE TANPA FILE AUDIO)
+        // =====================================================================
+        class SoundFX {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) this.ctx = new AudioContext();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            playTone(freq, type, duration, delay = 0, vol = 0.14) {
+                if (this.muted) return;
+                this.init();
+                if (!this.ctx) return;
+
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+
+                gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                osc.start(this.ctx.currentTime + delay);
+                osc.stop(this.ctx.currentTime + delay + duration);
+            }
+
+            playDice() {
+                for (let i = 0; i < 6; i++) {
+                    this.playTone(250 + (i * 45), 'triangle', 0.07, i * 0.09, 0.11);
+                }
+            }
+
+            playCorrect() {
+                this.playTone(523.25, 'sine', 0.15, 0, 0.18);
+                this.playTone(659.25, 'sine', 0.15, 0.12, 0.18);
+                this.playTone(783.99, 'sine', 0.3, 0.24, 0.2);
+            }
+
+            playWrong() {
+                this.playTone(240, 'sawtooth', 0.22, 0, 0.14);
+                this.playTone(180, 'sawtooth', 0.35, 0.18, 0.14);
+            }
+
+            playTick() {
+                this.playTone(880, 'sine', 0.05, 0, 0.06);
+            }
+
+            playFallGameOver() {
+                this.playTone(440, 'sawtooth', 0.25, 0, 0.16);
+                this.playTone(349.23, 'sawtooth', 0.25, 0.24, 0.16);
+                this.playTone(261.63, 'sawtooth', 0.3, 0.48, 0.16);
+                this.playTone(164.81, 'sawtooth', 0.65, 0.75, 0.18);
+            }
+
+            playVictory() {
+                [523.25, 659.25, 783.99, 1046.50].forEach((n, idx) => {
+                    this.playTone(n, 'triangle', 0.25, idx * 0.14, 0.2);
+                });
+            }
+        }
+
+        const sfx = new SoundFX();
+
+        // =====================================================================
+        // KONSTANTA & STATE PERMAINAN
+        // =====================================================================
+        const TOTAL_STAIRS = 10;
+        const MAX_LIVES = 3;
+        const TIME_LIMIT = 20;
+
+        let gameState = {
+            playerName: "",
+            playerClass: "VIII - A",
+            currentStair: 1,
+            score: 0,
+            lives: MAX_LIVES,
+            correctCount: 0,
+            wrongCount: 0,
+            questions: [],
+            timerInterval: null,
+            timeLeft: TIME_LIMIT,
+            isRolling: false,
+            isAnswering: false,
+            stepResults: []
+        };
+
+        // =====================================================================
+        // REFERENSI ELEMEN DOM
+        // =====================================================================
+        const loginScreen = document.getElementById('loginScreen');
+        const gameScreen = document.getElementById('gameScreen');
+        const loginForm = document.getElementById('loginForm');
+        const playerNameInput = document.getElementById('playerNameInput');
+        const playerClassInput = document.getElementById('playerClassInput');
+        const loginErrorMsg = document.getElementById('loginErrorMsg');
+
+        const hudAvatarInitial = document.getElementById('hudAvatarInitial');
+        const hudPlayerName = document.getElementById('hudPlayerName');
+        const hudPlayerClass = document.getElementById('hudPlayerClass');
+        const hudLives = document.getElementById('hudLives');
+        const hudScore = document.getElementById('hudScore');
+        const hudStep = document.getElementById('hudStep');
+        const soundToggleBtn = document.getElementById('soundToggleBtn');
+        const logoutBtn = document.getElementById('logoutBtn');
+
+        const tempWrongToast = document.getElementById('tempWrongToast');
+        const toastTitle = document.getElementById('toastTitle');
+        const toastDesc = document.getElementById('toastDesc');
+
+        const stairsArena = document.getElementById('stairsArena');
+        const playerCharacter = document.getElementById('playerCharacter');
+        const characterSpriteWrapper = document.getElementById('characterSpriteWrapper');
+        const charFloatingTag = document.getElementById('charFloatingTag');
+        const charMouth = document.getElementById('charMouth');
+
+        const panelStepBadge = document.getElementById('panelStepBadge');
+        const panelStatusTitle = document.getElementById('panelStatusTitle');
+        const panelStatusDesc = document.getElementById('panelStatusDesc');
+        const diceBox = document.getElementById('diceBox');
+        const diceResultText = document.getElementById('diceResultText');
+        const rollDiceBtn = document.getElementById('rollDiceBtn');
+
+        const quizModal = document.getElementById('quizModal');
+        const quizCard = document.getElementById('quizCard');
+        const modalStepBadge = document.getElementById('modalStepBadge');
+        const modalCategoryBadge = document.getElementById('modalCategoryBadge');
+        const timerBadge = document.getElementById('timerBadge');
+        const timerSecondsText = document.getElementById('timerSecondsText');
+        const timerProgressBar = document.getElementById('timerProgressBar');
+        const questionText = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const modalFeedbackBox = document.getElementById('modalFeedbackBox');
+
+        const gameOverModal = document.getElementById('gameOverModal');
+        const goPlayerName = document.getElementById('goPlayerName');
+        const goFinalScore = document.getElementById('goFinalScore');
+        const goCorrectCount = document.getElementById('goCorrectCount');
+        const goWrongCount = document.getElementById('goWrongCount');
+        const retrySamePlayerBtn = document.getElementById('retrySamePlayerBtn');
+        const goLogoutBtn = document.getElementById('goLogoutBtn');
+
+        const victoryModal = document.getElementById('victoryModal');
+        const vicPlayerName = document.getElementById('vicPlayerName');
+        const vicPlayerClass = document.getElementById('vicPlayerClass');
+        const vicFinalScore = document.getElementById('vicFinalScore');
+        const vicStatsCount = document.getElementById('vicStatsCount');
+        const vicRemainingLives = document.getElementById('vicRemainingLives');
+        const vicPlayAgainBtn = document.getElementById('vicPlayAgainBtn');
+        const vicLogoutBtn = document.getElementById('vicLogoutBtn');
+
+        // =====================================================================
+        // FUNGSI ACAK & PERSIAPAN 10 SOAL SEIMBANG DARI 15 BANK SOAL
+        // =====================================================================
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function generateBalancedQuestions() {
+            const bk = shuffleArray(QUESTION_BANK.filter(q => q.category.includes("Berpikir")));
+            const jk = shuffleArray(QUESTION_BANK.filter(q => q.category.includes("Jaringan")));
+            const ap = shuffleArray(QUESTION_BANK.filter(q => q.category.includes("Algoritma")));
+
+            // Ambil 3 dari masing-masing topik (9 soal) + 1 soal acak tambahan = 10 soal
+            const extraPool = shuffleArray([bk[3], jk[3], ap[3]]);
+            const selected = [
+                ...bk.slice(0, 3),
+                ...jk.slice(0, 3),
+                ...ap.slice(0, 3),
+                extraPool[0]
+            ];
+            return shuffleArray(selected);
+        }
+
+        // =====================================================================
+        // RENDER 10 ANAK TANGGA & PERGERAKAN KARAKTER KARTUN
+        // =====================================================================
+        function renderStairs() {
+            const oldSteps = stairsArena.querySelectorAll('.stair-item');
+            oldSteps.forEach(el => el.remove());
+
+            for (let step = 1; step <= TOTAL_STAIRS; step++) {
+                const stepEl = document.createElement('div');
+                stepEl.className = 'stair-item';
+
+                // Posisi berundak dari kiri bawah (Tangga 1) ke kanan atas (Tangga 10)
+                const leftPercent = 3 + (step - 1) * 8.6;
+                const bottomPercent = 6 + (step - 1) * 8.6;
+                stepEl.style.left = `${leftPercent}%`;
+                stepEl.style.bottom = `${bottomPercent}%`;
+                stepEl.style.width = '12.5%';
+
+                if (step === gameState.currentStair) {
+                    stepEl.classList.add('stair-active');
+                } else if (step < gameState.currentStair) {
+                    const res = gameState.stepResults[step - 1];
+                    stepEl.classList.add(res === 'wrong' ? 'stair-wrong' : 'stair-correct');
+                } else {
+                    stepEl.classList.add('stair-future');
+                }
+
+                const icon = step === TOTAL_STAIRS
+                    ? '🏆'
+                    : (step < gameState.currentStair
+                        ? (gameState.stepResults[step - 1] === 'wrong' ? '❌' : '✅')
+                        : '🪜');
+
+                stepEl.innerHTML = `<span>${step}</span><span>${icon}</span>`;
+                stairsArena.appendChild(stepEl);
+            }
+
+            updateCharacterPosition(false);
+        }
+
+        function updateCharacterPosition(animateJump = false) {
+            const targetStep = Math.min(gameState.currentStair, TOTAL_STAIRS);
+            const leftPercent = 3 + (targetStep - 1) * 8.6 + 1.5;
+            const bottomPercent = 6 + (targetStep - 1) * 8.6 + 6.5;
+
+            playerCharacter.style.left = `${leftPercent}%`;
+            playerCharacter.style.bottom = `${bottomPercent}%`;
+
+            if (animateJump) {
+                characterSpriteWrapper.classList.remove('character-jump');
+                void characterSpriteWrapper.offsetWidth;
+                characterSpriteWrapper.classList.add('character-jump');
+            }
+        }
+
+        // =====================================================================
+        // HUD & NOTIFIKASI SEMENTARA (JAWABAN SALAH)
+        // =====================================================================
+        function updateHUD() {
+            hudPlayerName.textContent = gameState.playerName;
+            hudPlayerClass.textContent = gameState.playerClass;
+            hudAvatarInitial.textContent = gameState.playerName.charAt(0).toUpperCase();
+            charFloatingTag.textContent = gameState.playerName.split(' ')[0];
+
+            let heartsHTML = '';
+            for (let i = 0; i < MAX_LIVES; i++) {
+                heartsHTML += i < gameState.lives ? '❤️' : '<span style="opacity:0.28;">🖤</span>';
+            }
+            hudLives.innerHTML = heartsHTML;
+
+            hudScore.textContent = gameState.score;
+            const activeStep = Math.min(gameState.currentStair, TOTAL_STAIRS);
+            hudStep.textContent = `${activeStep} / ${TOTAL_STAIRS}`;
+
+            panelStepBadge.textContent = `Tangga ke-${activeStep} dari ${TOTAL_STAIRS}`;
+            panelStatusTitle.textContent = `Siap di Tangga ${activeStep}?`;
+            panelStatusDesc.innerHTML = `Tekan tombol <strong>Lempar Dadu</strong> untuk memunculkan soal pada <strong>Tangga ${activeStep}</strong>!`;
+        }
+
+        function showTemporaryWrongNotification(reasonText) {
+            toastTitle.textContent = reasonText;
+            toastDesc.textContent = `Nyawa berkurang 1 (Sisa ${gameState.lives} nyawa). Tangga sebelumnya tidak diulang, langsung lanjut ke Tangga ${gameState.currentStair}!`;
+            tempWrongToast.classList.remove('hidden');
+        }
+
+        function hideTemporaryWrongNotification() {
+            if (!tempWrongToast.classList.contains('hidden')) {
+                tempWrongToast.classList.add('hidden');
+            }
+        }
+
+        // =====================================================================
+        // LOGIN, RESET SESI & LOGOUT
+        // =====================================================================
+        function startNewGameSession() {
+            clearInterval(gameState.timerInterval);
+            gameState.currentStair = 1;
+            gameState.score = 0;
+            gameState.lives = MAX_LIVES;
+            gameState.correctCount = 0;
+            gameState.wrongCount = 0;
+            gameState.questions = generateBalancedQuestions();
+            gameState.timeLeft = TIME_LIMIT;
+            gameState.isRolling = false;
+            gameState.isAnswering = false;
+            gameState.stepResults = [];
+
+            characterSpriteWrapper.classList.remove('character-fall', 'character-jump');
+            characterSpriteWrapper.classList.add('character-idle');
+            charMouth.setAttribute('d', 'M 43 41 Q 50 47 57 41');
+
+            rollDiceBtn.disabled = false;
+            diceBox.textContent = '🎲';
+            diceResultText.textContent = 'Klik tombol di bawah untuk mengocok dadu';
+            hideTemporaryWrongNotification();
+
+            quizModal.classList.add('hidden');
+            gameOverModal.classList.add('hidden');
+            victoryModal.classList.add('hidden');
+
+            loginScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+
+            updateHUD();
+            renderStairs();
+        }
+
+        loginForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const rawName = playerNameInput.value.trim();
+            if (!rawName) {
+                loginErrorMsg.classList.remove('hidden');
+                playerNameInput.classList.add('input-error');
+                playerNameInput.focus();
+                return;
+            }
+
+            loginErrorMsg.classList.add('hidden');
+            playerNameInput.classList.remove('input-error');
+
+            gameState.playerName = rawName;
+            gameState.playerClass = playerClassInput.value;
+
+            sfx.init();
+            startNewGameSession();
+        });
+
+        function logoutAndReset() {
+            clearInterval(gameState.timerInterval);
+            gameState.isRolling = false;
+            gameState.isAnswering = false;
+
+            playerNameInput.value = '';
+            loginErrorMsg.classList.add('hidden');
+            hideTemporaryWrongNotification();
+
+            quizModal.classList.add('hidden');
+            gameOverModal.classList.add('hidden');
+            victoryModal.classList.add('hidden');
+            gameScreen.classList.add('hidden');
+            loginScreen.classList.remove('hidden');
+        }
+
+        logoutBtn.addEventListener('click', logoutAndReset);
+        goLogoutBtn.addEventListener('click', logoutAndReset);
+        vicLogoutBtn.addEventListener('click', logoutAndReset);
+
+        retrySamePlayerBtn.addEventListener('click', startNewGameSession);
+        vicPlayAgainBtn.addEventListener('click', startNewGameSession);
+
+        soundToggleBtn.addEventListener('click', () => {
+            sfx.muted = !sfx.muted;
+            soundToggleBtn.textContent = sfx.muted ? '🔇' : '🔊';
+        });
+
+        // =====================================================================
+        // MEKANISME LEMPAR DADU -> MEMUNCULKAN SOAL TANGGA SAAT INI
+        // =====================================================================
+        const DICE_FACES = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+
+        rollDiceBtn.addEventListener('click', () => {
+            if (gameState.isRolling || gameState.isAnswering) return;
+
+            // Otomatis hilangkan notifikasi 'Jawaban Salah!' saat lanjut melempar dadu untuk tangga berikutnya
+            hideTemporaryWrongNotification();
+
+            gameState.isRolling = true;
+            rollDiceBtn.disabled = true;
+            diceResultText.textContent = 'Mengocok dadu...';
+            sfx.playDice();
+
+            diceBox.classList.remove('dice-rolling');
+            void diceBox.offsetWidth;
+            diceBox.classList.add('dice-rolling');
+
+            let ticks = 0;
+            const rollAnimInterval = setInterval(() => {
+                const randIdx = Math.floor(Math.random() * 6);
+                diceBox.textContent = DICE_FACES[randIdx];
+                ticks++;
+                if (ticks >= 10) {
+                    clearInterval(rollAnimInterval);
+                    const finalDice = Math.floor(Math.random() * 6) + 1;
+                    diceBox.textContent = DICE_FACES[finalDice - 1];
+                    diceResultText.textContent = `Dadu menunjukkan angka ${finalDice}! Membuka soal Tangga ${gameState.currentStair}...`;
+
+                    setTimeout(() => {
+                        gameState.isRolling = false;
+                        openQuestionForCurrentStair();
+                    }, 550);
+                }
+            }, 75);
+        });
+
+        // =====================================================================
+        // MODAL SOAL KUIS & TIMER 20 DETIK
+        // =====================================================================
+        function openQuestionForCurrentStair() {
+            gameState.isAnswering = true;
+            const currentQ = gameState.questions[gameState.currentStair - 1];
+
+            modalStepBadge.textContent = `TANGGA ${gameState.currentStair} / ${TOTAL_STAIRS}`;
+            modalCategoryBadge.textContent = currentQ.category;
+            questionText.textContent = currentQ.question;
+
+            modalFeedbackBox.classList.add('hidden');
+            quizCard.classList.remove('shake-error');
+
+            const optionLetters = ['A', 'B', 'C', 'D'];
+            optionsContainer.innerHTML = '';
+
+            currentQ.options.forEach((optText, index) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'option-btn';
+                btn.innerHTML = `
+                    <span class="opt-letter">${optionLetters[index]}</span>
+                    <span>${optText}</span>
+                `;
+                btn.addEventListener('click', () => handleAnswerSelection(index, btn));
+                optionsContainer.appendChild(btn);
+            });
+
+            quizModal.classList.remove('hidden');
+            start20SecondTimer();
+        }
+
+        function start20SecondTimer() {
+            clearInterval(gameState.timerInterval);
+            gameState.timeLeft = TIME_LIMIT;
+            updateTimerUI();
+
+            gameState.timerInterval = setInterval(() => {
+                gameState.timeLeft--;
+                updateTimerUI();
+
+                if (gameState.timeLeft <= 5 && gameState.timeLeft > 0) {
+                    sfx.playTick();
+                }
+
+                if (gameState.timeLeft <= 0) {
+                    clearInterval(gameState.timerInterval);
+                    handleTimeOut();
+                }
+            }, 1000);
+        }
+
+        function updateTimerUI() {
+            timerSecondsText.textContent = gameState.timeLeft;
+            const percent = (gameState.timeLeft / TIME_LIMIT) * 100;
+            timerProgressBar.style.width = `${percent}%`;
+
+            if (gameState.timeLeft <= 5) {
+                timerBadge.classList.add('timer-danger', 'pulse-danger');
+                timerProgressBar.style.backgroundColor = '#f43f5e';
+            } else if (gameState.timeLeft <= 10) {
+                timerBadge.classList.remove('timer-danger', 'pulse-danger');
+                timerProgressBar.style.backgroundColor = '#fbbf24';
+            } else {
+                timerBadge.classList.remove('timer-danger', 'pulse-danger');
+                timerProgressBar.style.backgroundColor = '#34d399';
+            }
+        }
+
+        // =====================================================================
+        // EVALUASI JAWABAN BENAR, SALAH, DAN WAKTU HABIS
+        // =====================================================================
+        function disableAllOptionButtons() {
+            const btns = optionsContainer.querySelectorAll('.option-btn');
+            btns.forEach(b => { b.disabled = true; });
+        }
+
+        function handleAnswerSelection(selectedIndex, selectedBtn) {
+            if (!gameState.isAnswering) return;
+            gameState.isAnswering = false;
+            clearInterval(gameState.timerInterval);
+            disableAllOptionButtons();
+
+            const currentQ = gameState.questions[gameState.currentStair - 1];
+            const isCorrect = selectedIndex === currentQ.answer;
+            const allButtons = optionsContainer.querySelectorAll('.option-btn');
+
+            if (isCorrect) {
+                sfx.playCorrect();
+                selectedBtn.classList.add('opt-correct');
+
+                modalFeedbackBox.className = 'feedback-banner fb-success';
+                modalFeedbackBox.innerHTML = '🎉 Jawaban Benar! +100 Poin! Karaktermu melompat naik tangga!';
+                modalFeedbackBox.classList.remove('hidden');
+
+                gameState.score += 100;
+                gameState.correctCount++;
+                gameState.stepResults.push('correct');
+                hideTemporaryWrongNotification();
+
+                setTimeout(() => {
+                    quizModal.classList.add('hidden');
+                    advanceToNextStair(true);
+                }, 1100);
+
+            } else {
+                sfx.playWrong();
+                quizCard.classList.add('shake-error');
+                selectedBtn.classList.add('opt-wrong');
+
+                if (allButtons[currentQ.answer]) {
+                    allButtons[currentQ.answer].classList.add('opt-correct');
+                }
+
+                modalFeedbackBox.className = 'feedback-banner fb-error';
+                modalFeedbackBox.innerHTML = '❌ Jawaban Salah! Nyawa berkurang 1.';
+                modalFeedbackBox.classList.remove('hidden');
+
+                processWrongOrTimeout('Jawaban Salah!');
+            }
+        }
+
+        function handleTimeOut() {
+            if (!gameState.isAnswering) return;
+            gameState.isAnswering = false;
+            disableAllOptionButtons();
+            sfx.playWrong();
+            quizCard.classList.add('shake-error');
+
+            const currentQ = gameState.questions[gameState.currentStair - 1];
+            const allButtons = optionsContainer.querySelectorAll('.option-btn');
+            if (allButtons[currentQ.answer]) {
+                allButtons[currentQ.answer].classList.add('opt-correct');
+            }
+
+            modalFeedbackBox.className = 'feedback-banner fb-error';
+            modalFeedbackBox.innerHTML = '⏰ Waktu Habis! (20 Detik Terlewati) Nyawa berkurang 1.';
+            modalFeedbackBox.classList.remove('hidden');
+
+            processWrongOrTimeout('Waktu Habis!');
+        }
+
+        function processWrongOrTimeout(reasonLabel) {
+            gameState.lives = Math.max(0, gameState.lives - 1);
+            gameState.wrongCount++;
+            gameState.stepResults.push('wrong');
+            updateHUD();
+
+            setTimeout(() => {
+                quizModal.classList.add('hidden');
+
+                if (gameState.lives <= 0) {
+                    triggerGameOverSequence();
+                } else {
+                    // Tangga tidak diulang -> langsung naik ke tangga berikutnya
+                    advanceToNextStair(false);
+                    showTemporaryWrongNotification(reasonLabel);
+                }
+            }, 1250);
+        }
+
+        function advanceToNextStair(wasCorrect) {
+            // Jika sudah menyelesaikan Tangga ke-10 dan nyawa > 0 -> VICTORY!
+            if (gameState.currentStair >= TOTAL_STAIRS) {
+                gameState.currentStair = TOTAL_STAIRS;
+                updateHUD();
+                renderStairs();
+                if (wasCorrect) updateCharacterPosition(true);
+
+                setTimeout(() => {
+                    triggerVictoryScreen();
+                }, 750);
+                return;
+            }
+
+            // Lanjut ke tangga berikutnya (misal Tangga 1 -> Tangga 2)
+            gameState.currentStair++;
+            updateHUD();
+            renderStairs();
+            updateCharacterPosition(true);
+
+            rollDiceBtn.disabled = false;
+            diceBox.textContent = '🎲';
+            diceResultText.textContent = `Lempar dadu untuk soal Tangga ${gameState.currentStair}!`;
+        }
+
+        // =====================================================================
+        // ANIMASI TERJATUH (1,5 DETIK) -> GAME OVER & LAYAR VICTORY
+        // =====================================================================
+        function triggerGameOverSequence() {
+            rollDiceBtn.disabled = true;
+            hideTemporaryWrongNotification();
+            sfx.playFallGameOver();
+
+            // Ekspresi mulut kaget/sedih saat terjatuh
+            charMouth.setAttribute('d', 'M 43 46 Q 50 39 57 46');
+
+            // Jalankan animasi jatuh selama 1,5 detik
+            characterSpriteWrapper.classList.remove('character-idle', 'character-jump');
+            characterSpriteWrapper.classList.add('character-fall');
+
+            setTimeout(() => {
+                goPlayerName.textContent = `${gameState.playerName} (${gameState.playerClass})`;
+                goFinalScore.textContent = gameState.score;
+                goCorrectCount.textContent = gameState.correctCount;
+                goWrongCount.textContent = gameState.wrongCount;
+                gameOverModal.classList.remove('hidden');
+            }, 1500);
+        }
+
+        function triggerVictoryScreen() {
+            rollDiceBtn.disabled = true;
+            hideTemporaryWrongNotification();
+            sfx.playVictory();
+
+            vicPlayerName.textContent = gameState.playerName;
+            vicPlayerClass.textContent = gameState.playerClass;
+            vicFinalScore.textContent = gameState.score;
+            vicStatsCount.textContent = `${gameState.correctCount} / ${gameState.wrongCount}`;
+            vicRemainingLives.textContent = '❤️'.repeat(gameState.lives);
+
+            victoryModal.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
